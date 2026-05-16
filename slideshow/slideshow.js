@@ -1,6 +1,6 @@
 import { marked } from './dependencies/marked.esm.js';
 
-const headers = await fetch('../README.md');
+const headers = await fetch('README.md');
 const markdown = await headers.text();
 const html = marked(markdown);
 const cauldron = document.createElement('div')
