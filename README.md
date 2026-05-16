@@ -33,7 +33,7 @@ I present to you a collection of solutions that make this pipeline easier, parti
 
 3. Others; FBX(eww, Autodesk), DAE(COLLADA, also Autodesk)(rip), OBJ(Wavefront)
 
-1 and 2 are the most versatile for Godot users. So what are the benefits/detractors for working in each?
+Options 1 and 2 may seem attractive for most Godot users. But what are the benefits/detractors for working with each?
 
 ----
 
@@ -51,7 +51,7 @@ I present to you a collection of solutions that make this pipeline easier, parti
 
 ----
 
-## Pipeline: One blend file -> multiple GLTF/GLB files
+## Pipeline: One blend file -> multiple GLB files
 
 #### Benefits:
 
@@ -62,24 +62,23 @@ For each asset, you can specify output path, whether to apply modifiers, and tex
 
 ----
 
-## Pipeline: One blend file -> multiple GLTF/GLB files
+## Pipeline: One blend file -> multiple GLB files
 
 #### Detractors:
 
-- Now you have to manually specify the export settings for each asset from the scene you're managing in Blender one, at a time.
-- Now you have one big binary blend file for most of the assets in your scene. Any two artists working on that at the same time and trying to check in their changes over version control? You're going to have an `adventure` syncing their changes, and you'll need both copies checked out and to have one of them telling you what objects from their branch you want to import into the other to resolve the issue, assuming it was that simple.
+- Now you have one big binary blend file for most of the assets in your scene. If two artists working are on that same blend file at the same time and trying to check in their changes in version control, they're going to have an `adventure` syncing their changes. To fix this, you'll need to have both copies of the file, and to have one of the artists telling you what objects or materials or animations from their file you need to import into the other to resolve the issue, and this might be a bit of a nightmare if they did a lot of work.
 
 ----
 
 ## Blender's Collection Exports: A Pipeline Superpower!
 
-Blender 4.2(July 2024) introduced the idea of "Collection Exporters", and this is the best thing that has ever happened to using Blender in a game asset pipeline. This is a such a superpower that accelerates your whole team, unless you're already using a fancier script that does something more efficient.
+Blender 4.2 (released in July 2024) introduced the idea of "Collection Exporters", and this is the best thing that has ever happened to using Blender in a game asset pipeline. This is a such a superpower that accelerates your whole team, unless you're already using a fancier script that does something more efficient.
 
 Don't use Blender's `File -> Export -> *` options anymore. Blender doesn't even remember the settings you put in there from one launch to another. But when you use collection exporters, the settings that you put into the exporter are SAVED INTO YOUR BLEND FILE, allowing you to use different export settings per collection!
 
-Using `File -> Export All Collections` will regenerate all of your assets at once, like magic!
+After set up collection export settings for several different assets, using `File -> Export All Collections` will regenerate all of your assets at once!
 
-So which approach do I choose? I choose one blend -> multiple GLB pipleline because it's the one with more fine-grain control of the workflow, and it's more Blender native/productive.
+So which approach do I choose? **I choose the one blend -> multiple GLB pipeline** because it's the one with more fine-grain control of the workflow, and it's more Blender native/productive.
 
 ----
 
@@ -115,7 +114,7 @@ Great advice when starting writing as a creative hobby: **Read, read, read**! It
 
 Every time you switch to Godot, it will look at the changes to the filesystem to see whether it needs to re-import any changed assets. If you've just saved your blend file in a place where Godot can see it, Godot will re-import that file and show you a blocking "re-importing" dialog that will take longer and longer as the size of the your blend file grows, and this will get more painful over time.
 
-So a pattern I have used productively is to create a folder named `project_files` for holding (blend, krita, psd, whatever) inside my Godot project folder, and then create a new empty file named `.gdignore` inside that `project_files` folder. Anyone familiar with Git might think you'd put the `.gdignore` at the top of the project and list the paths Godot should ignore as lines of text - but no, the simple presence of an empty file named `.gdignore` in a folder will cause Godot to ignore and completely hide it in the project resources.
+So a pattern I have used productively is to create a folder named `project_files` for holding (blend, krita, psd, whatever) inside my Godot project folder, and then create a new empty file named `.gdignore` inside that `project_files` folder. Anyone familiar with Git might think you'd put the `.gdignore` at the top of the project and list the paths Godot should ignore as lines of text - but that's not how the `.gdignore` file works. The presence of an empty file named `.gdignore` in a folder is all that's needed for Godot to ignore and completely hide that folder in the project resources.
 
 ----
 
@@ -136,9 +135,9 @@ Godot has some useful processes for working with imported assets. As long as you
 - `-col` Concave Triangle Mesh Collision, is a relatively expensive way to add collision to a non-moving object. Too many may hurt your game performance.
 - `-convcol` Convex Collision with an automatically generated mesh, is the most efficient way to add collision to a non-moving object.
 - `-rigid` Rigid Body physics with automatically generated Convex Collision.
-- `-noimp` No Import. will exclude an object from the import process.
+- `-noimp` No Import will exclude an object from the import process.
 
-Both the `-col` and `-convcol` may have an optional `only` added to their end to allow for a high resolution display mesh, but a low resolution collision mesh.
+Both the `-col` and `-convcol` may have an optional `only` added to the end (`-colonly -convcolonly`) to allow for a high resolution display mesh, but a low resolution collision mesh.
 
 ----
 
@@ -154,7 +153,7 @@ Point out that the laptop is probably getting hot with the dense Suzanne automat
 
 ## Godot's import hints do not stack. :(
 
-There is a problem with not being able to combine `-convcol` and `rigid`, so the solution is to open the "import editor" in Godot and change the object type of the static physics root of the Suzanne to be RigidBody3D.
+There is a problem with not being able to combine `-convcol` and `-rigid`, so the solution is to open the "import editor" in Godot and change the object type of the static physics root of the Suzanne to be RigidBody3D.
 
 ----
 
@@ -204,7 +203,7 @@ The latest version of the docs on Import Hints:<br />[https://docs.godotengine.o
 
 When you double click on an asset in a SCENE OUTLINER and Godot gives you a dialog that says "This asset cannot be edited directly, would you like to make a NEW INHERITED scene so you can EDIT IT?" the answer is ALWAYS NO. You can say "Open Anyway", and that will allow you to open and explore the contents of the asset scene, but DO NOT ATTEMPT TO MAKE CHANGES.
 
-This would break your whole import/export pipeline. If you need to make changes, do it via the "import settings" dialog that can be opened by double-clicking the asset in the FileSystem panel in Godot. Changes to the import settings that you make here will be save in a "sidecar" file next to your GLB, and will save these settings even as the GLB is replaced by Blender's export. If your file is named `goat.glb`, you'll get an import settings file named `goat.glb.import` that should be version controlled along with the rest of the project.
+This would break your whole import/export pipeline. If you need to make changes, do it via the "import settings" dialog that can be opened by double-clicking the asset in the FileSystem panel in Godot. Changes to the import settings that you make here will be save in a "sidecar" file next to your GLB, which will preserve the import settings even as the GLB is replaced by Blender's export. If your file is named `goat.glb`, you'll get an import settings file named `goat.glb.import` that should be version controlled along with the rest of the project.
 
 ----
 
