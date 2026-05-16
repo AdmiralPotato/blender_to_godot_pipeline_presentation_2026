@@ -1,0 +1,44 @@
+body {
+	overflow: hidden;
+	width: 100dvw;
+	height: 100dvh;
+}
+section {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	width: 100dvw;
+	height: 100dvh;
+	padding: 2rem 8rem;
+	overflow: hidden;
+	display: flex;
+	margin: 0;
+	border: 0;
+	flex-direction: column;
+	background-color: var(--bg);
+	opacity: 0;
+	transition-duration: 1.0s;
+	transition-property: opacity;
+	align-items: stretch;
+	justify-content: center;
+}
+
+/* The first section should be displayed if there is no targeted section */
+body:not(:has(section:target)) section#page-0,
+section:target {
+	z-index: 1;
+	opacity: 1;
+}
+
+.page-link {
+	position: fixed;
+	bottom: 0;
+	text-decoration: none;
+	width: 8dvw;
+	line-height: 10dvh;
+	text-align: center;
+}
+.page-link.prev { left: 0;}
+.page-link.next { right: 0;}
