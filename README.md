@@ -76,9 +76,9 @@ Blender 4.2 (released in July 2024) introduced the idea of "Collection Exporters
 
 Don't use Blender's `File -> Export -> *` options anymore. Blender doesn't even remember the settings you put in there from one launch to another. But when you use collection exporters, the settings that you put into the exporter are SAVED INTO YOUR BLEND FILE, allowing you to use different export settings per collection!
 
-After set up collection export settings for several different assets, using `File -> Export All Collections` will regenerate all of your assets at once!
+After setting up collection export settings for several different assets, using `File -> Export All Collections` will regenerate all of your assets at once!
 
-So which approach do I choose? **I choose the one blend -> multiple GLB pipeline** because it's the one with more fine-grain control of the workflow, and it's more Blender native/productive.
+So which approach do I choose? **I choose the One Blend File -> Multiple GLB File pipeline** because it's the one with more fine-grain control of the workflow, and it's more Blender native/productive.
 
 ----
 
@@ -143,9 +143,27 @@ Both the `-col` and `-convcol` may have an optional `only` added to the end (`-c
 
 ## DEMO TIME!
 
-- Add the import hints to the ramp
-- Make a halfpipe
-- Add rigid custom meshes
+- Add the `-convcol` import hint to the ramp, then export and demo
+- Make a halfpipe, add the `-convcol`, then export and demo
+- Export modifiers, Add the `-col` import hint halfpipe, then export and demo
+- Add Suzanne, add `-rigid` import hint, then export and demo
+
+...but there's a problem. The car can't interact with the rigid bodies but to be pushed around!
+
+----
+
+## Collision Layers in Kenny's Racing Starter
+
+To make the car push the objects around, add the car to the collision layer 1, since Suzanne cannot be put into any other layer, because neither is there a hint suffix to specify collision layers, nor is there a setting in the Godot scene importer hints that allows you to set the collision layers that something will be on.
+
+----
+
+## DEMO TIME!
+
+- Visit the Vehicle Scene
+- Select the Sphere collider
+- Add the 1st Collision Layer to the Sphere
+- Save and Demo
 
 Point out that the laptop is probably getting hot with the dense Suzanne automatically generated colliders.
 
@@ -157,9 +175,15 @@ There is a problem with not being able to combine `-convcol` and `-rigid`, so th
 
 ----
 
-## Collision Layers in Kenny's Racing Starter
+## DEMO TIME!
 
-To make the car push the objects around, add the car to the collision layer 1, since Suzanne cannot be put into any other layer, because neither is there a hint suffix to specify collision layers, nor in there a setting in the Godot scene importer hints that allows you to set the collision layers that something will be on.
+- Add a sphere to the Suzanne group
+- Parent Suzanne to the Sphere, this is how she'll get motion from physics
+- Add `-convcolonly` import hint to Sphere
+- Add shrinkwrap and decimate modifiers to Sphere
+- Export and go to Godot. Double click on the character-suzanne GLB in the Filesystem browser to open the Import Hints settings.
+- Click on the Sphere item in the node tree.
+- Select `RigidBody3D`, Save/reimport and demo
 
 ----
 
